@@ -1,0 +1,17 @@
+# Local settings and runtime files
+config.toml
+logs/
+data/
+reports/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

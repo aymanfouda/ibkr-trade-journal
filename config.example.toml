@@ -1,0 +1,28 @@
+# IBKR trade journal: example configuration.
+# Copy this file to config.toml and edit the copy (config.toml is ignored by git).
+# Relative paths start at the project folder. The TWS connection is always read-only.
+
+[connection]
+host = "127.0.0.1"
+port = 7497                          # 7497 TWS paper | 7496 TWS live | 4002 Gateway paper | 4001 Gateway live
+client_id = 103                      # unique per API application connected to the same TWS
+account = ""                         # empty = the only account of this login
+connect_timeout_sec = 10
+reconnect_backoff_sec = [2, 5, 10]   # wait 2 s, 5 s, 10 s, then 10 s forever (no attempt limit)
+heartbeat_sec = 30
+
+[journal]
+database = "data/journal.sqlite"
+demo_database = "data/demo_journal.sqlite"
+report_folder = "reports"
+starting_equity = 0                  # > 0 also shows the drawdown in percent of equity
+flex_time_zone = "America/New_York"  # time zone of the DateTime column in your Flex Query files
+stocks_only = true                   # skip options, futures, forex and other asset classes
+
+[logging]
+level = "INFO"
+folder = "logs"
+max_file_mb = 10
+backup_count = 5
+keep_days = 14
+max_total_mb = 200

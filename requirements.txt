@@ -1,0 +1,9 @@
+ib_async==1.0.3
+eventkit==1.0.3
+nest-asyncio==1.6.0
+tzdata==2025.1
+Jinja2==3.1.6
+MarkupSafe==3.0.2
+plotly==6.1.2
+narwhals==1.42.0
+packaging==24.2

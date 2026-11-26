@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <link rel="icon" href="data:,">
+  {{ plotly_script | safe }}
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f9; --surface: #ffffff; --surface-2: #f8f9fb; --border: #e1e5eb;
+      --text: #17202b; --text-2: #5a6675; --text-3: #8592a2;
+      --accent: #1f4fd1; --accent-soft: #e8eefc;
+      --pos: #0f7b3e; --neg: #c0322b; --warn: #9a6100; --warn-soft: #fdf1dc;
+      --radius: 6px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0e1117; --surface: #161b23; --surface-2: #1b212b; --border: #2a313c;
+        --text: #e6eaf0; --text-2: #a3adbb; --text-3: #77818f;
+        --accent: #6d9bff; --accent-soft: #1d2a45;
+        --pos: #3ec27a; --neg: #f06a5f; --warn: #e3a74a; --warn-soft: #3a2a10;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0e1117; --surface: #161b23; --surface-2: #1b212b; --border: #2a313c;
+      --text: #e6eaf0; --text-2: #a3adbb; --text-3: #77818f;
+      --accent: #6d9bff; --accent-soft: #1d2a45;
+      --pos: #3ec27a; --neg: #f06a5f; --warn: #e3a74a; --warn-soft: #3a2a10;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 14px/1.45 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    header.top {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      padding: 16px 28px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 18px; }
+    h2 { margin: 0 0 10px; font-size: 14px; }
+    .sub { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 600;
+           letter-spacing: 0.03em; text-transform: uppercase; background: var(--warn-soft); color: var(--warn); margin-left: 8px; }
+    .theme-switch { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .theme-switch button { font: inherit; font-size: 12.5px; padding: 4px 10px; border: 0; background: transparent;
+                           color: var(--text-2); cursor: pointer; }
+    .theme-switch button + button { border-left: 1px solid var(--border); }
+    .theme-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    main { padding: 18px 28px 8px; display: flex; flex-direction: column; gap: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+    .kpi .label { display: block; color: var(--text-2); font-size: 12.5px; }
+    .kpi .value { display: block; font-size: 20px; font-weight: 600; margin-top: 2px; }
+    .kpi .hint { display: block; color: var(--text-3); font-size: 12px; margin-top: 2px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
+    .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .pos { color: var(--pos); }
+    .neg { color: var(--neg); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-2); padding: 6px 10px;
+         border-bottom: 1px solid var(--border); background: var(--surface-2); }
+    td { padding: 6px 10px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; }
+    .sym { font-weight: 600; }
+    .muted { color: var(--text-3); }
+    .empty { color: var(--text-3); margin: 4px 0; }
+    footer { padding: 8px 28px 28px; color: var(--text-3); font-size: 12.5px; }
+    footer p { margin: 4px 0; }
+    @media (max-width: 1200px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .row { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } main, header.top, footer { padding-left: 14px; padding-right: 14px; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>{{ title }}{% if demo %}<span class="tag">Demo data</span>{% endif %}</h1>
+      <p class="sub">
+        {% if summary.trades %}{{ summary.first_exit.strftime("%d %b %Y").lstrip("0") }} to {{ summary.last_exit.strftime("%d %b %Y").lstrip("0") }} &middot; {% endif %}
+        {{ summary.trades }} round trip{{ "" if summary.trades == 1 else "s" }} from {{ execution_count }} execution{{ "" if execution_count == 1 else "s" }} &middot; generated {{ generated }}
+      </p>
+    </div>
+    <div class="theme-switch" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-choice="light">Light</button>
+      <button type="button" data-theme-choice="dark">Dark</button>
+      <button type="button" data-theme-choice="system">System</button>
+    </div>
+  </header>
+
+  <main>
+  {% if not summary.trades %}
+    <section class="card"><p class="empty">No closed round trips yet. Run <code>python journal.py sync</code> after a trading day, or import a Flex Query file.</p></section>
+  {% else %}
+    <section class="kpis" aria-label="Summary">
+      <div class="kpi"><span class="label">Net P&amp;L</span><span class="value {{ 'pos' if summary.net_pnl > 0 else 'neg' if summary.net_pnl < 0 else '' }}">{{ summary.net_pnl | signed }}</span><span class="hint">after {{ summary.commissions | money }} commissions</span></div>
+      <div class="kpi"><span class="label">Win rate</span><span class="value">{{ summary.win_rate | pct }}</span><span class="hint">{{ summary.wins }} won, {{ summary.losses }} lost</span></div>
+      <div class="kpi"><span class="label">Profit factor</span><span class="value">{{ summary.profit_factor | ratio }}</span><span class="hint">gross profit / gross loss</span></div>
+      <div class="kpi"><span class="label">Expectancy</span><span class="value {{ 'pos' if summary.expectancy > 0 else 'neg' if summary.expectancy < 0 else '' }}">{{ summary.expectancy | signed }}</span><span class="hint">average net per trade</span></div>
+      <div class="kpi"><span class="label">Max drawdown</span><span class="value neg">{{ summary.max_drawdown | money }}</span><span class="hint">{% if summary.max_drawdown_pct is not none %}{{ summary.max_drawdown_pct | pct(true) }} of equity{% else %}on closed trades{% endif %}</span></div>
+      <div class="kpi"><span class="label">Payoff ratio</span><span class="value">{{ summary.payoff_ratio | ratio }}</span><span class="hint">avg win {{ summary.average_win | money }} / avg loss {{ summary.average_loss | money }}</span></div>
+      <div class="kpi"><span class="label">Trades</span><span class="value">{{ summary.trades }}</span><span class="hint">average holding {{ summary.average_holding | duration }}</span></div>
+      <div class="kpi"><span class="label">Largest win</span><span class="value pos">{{ summary.largest_win | signed }}</span><span class="hint">longest win streak {{ summary.longest_win_streak }}</span></div>
+      <div class="kpi"><span class="label">Largest loss</span><span class="value neg">{{ summary.largest_loss | signed }}</span><span class="hint">longest loss streak {{ summary.longest_loss_streak }}</span></div>
+      <div class="kpi"><span class="label">Gross profit</span><span class="value pos">{{ summary.gross_profit | signed }}</span><span class="hint">sum of winning trades</span></div>
+      <div class="kpi"><span class="label">Gross loss</span><span class="value neg">{{ summary.gross_loss | signed }}</span><span class="hint">sum of losing trades</span></div>
+      <div class="kpi"><span class="label">Commissions</span><span class="value">{{ summary.commissions | money }}</span><span class="hint">included in all results</span></div>
+    </section>
+
+    <section class="card"><h2>Equity curve and drawdown (closed trades, net)</h2>{{ charts.equity | safe }}</section>
+
+    <div class="row">
+      <section class="card"><h2>Net result of every trade</h2>{{ charts.trades | safe }}</section>
+      <section class="card"><h2>Net P&amp;L by month</h2>{{ charts.months | safe }}</section>
+    </div>
+
+    <div class="row">
+      <section class="card"><h2>Net P&amp;L by symbol</h2>{{ charts.symbols | safe }}</section>
+      <section class="card">
+        <h2>Statistics by symbol</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Symbol</th><th class="num">Trades</th><th class="num">Win rate</th><th class="num">Net P&amp;L</th><th class="num">Expectancy</th><th class="num">Profit factor</th><th class="num">Commissions</th></tr></thead>
+          <tbody>
+          {% for row in symbols %}
+            <tr><td class="sym">{{ row.symbol }}</td><td class="num">{{ row.trades }}</td><td class="num">{{ row.win_rate | pct }}</td>
+                <td class="num {{ 'pos' if row.net_pnl > 0 else 'neg' if row.net_pnl < 0 else '' }}">{{ row.net_pnl | signed }}</td>
+                <td class="num">{{ row.expectancy | signed }}</td><td class="num">{{ row.profit_factor | ratio }}</td><td class="num">{{ row.commissions | money }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Latest trades (newest first{% if recent | length < summary.trades %}, last {{ recent | length }} of {{ summary.trades }}{% endif %})</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Exit (UTC)</th><th>Symbol</th><th>Direction</th><th class="num">Quantity</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Net P&amp;L</th><th class="num">Return</th><th class="num">Held</th><th class="num">Executions</th></tr></thead>
+        <tbody>
+        {% for t in recent %}
+          <tr><td class="muted">{{ t.exit_time.strftime("%Y-%m-%d %H:%M") }}</td><td class="sym">{{ t.symbol }}</td><td>{{ t.direction | title }}</td>
+              <td class="num">{{ t.quantity | qty }}</td>
+              <td class="num">{{ t.entry_price | money }}</td><td class="num">{{ t.exit_price | money }}</td>
+              <td class="num {{ 'pos' if t.net_pnl > 0 else 'neg' if t.net_pnl < 0 else '' }}">{{ t.net_pnl | signed }}</td>
+              <td class="num {{ 'pos' if t.return_pct > 0 else 'neg' if t.return_pct < 0 else '' }}">{{ t.return_pct | pct(true) }}</td>
+              <td class="num">{{ t.holding | duration }}</td><td class="num">{{ t.executions }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+  {% endif %}
+
+    <section class="card">
+      <h2>Positions still open at the end of the data</h2>
+      {% if open_positions %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Symbol</th><th>Direction</th><th class="num">Quantity</th><th class="num">Average entry</th><th>Since (UTC)</th></tr></thead>
+        <tbody>
+        {% for p in open_positions %}
+          <tr><td class="sym">{{ p.symbol }}</td><td>{{ p.direction | title }}</td><td class="num">{{ p.quantity | qty }}</td>
+              <td class="num">{{ p.average_price | money }}</td><td class="muted">{{ p.since.strftime("%Y-%m-%d %H:%M") }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}
+      <p class="empty">None: every position in the data was closed again.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer>
+    <p>Results are computed from the executions in the journal database, net of commissions, matched into round trips per symbol. Past results do not predict future results. For education; not financial advice.</p>
+    <p>ibkr-trade-journal {{ version }} &middot; built by <a href="https://aymanfouda.com" target="_blank" rel="noopener">Ayman Fouda</a></p>
+  </footer>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll("[data-theme-choice]");
+      function textColor() { return getComputedStyle(document.documentElement).getPropertyValue("--text-2").trim(); }
+      function restyleCharts() {
+        if (!window.Plotly) return;
+        document.querySelectorAll(".js-plotly-plot").forEach(function (chart) {
+          window.Plotly.relayout(chart, { "font.color": textColor() });
+        });
+      }
+      function apply(choice) {
+        if (choice === "light" || choice === "dark") document.documentElement.setAttribute("data-theme", choice);
+        else document.documentElement.removeAttribute("data-theme");
+        buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.themeChoice === choice)); });
+        try { localStorage.setItem("journal-theme", choice); } catch (e) { /* not remembered */ }
+        restyleCharts();
+      }
+      var saved = "system";
+      try { saved = localStorage.getItem("journal-theme") || "system"; } catch (e) { /* ignore */ }
+      buttons.forEach(function (b) { b.addEventListener("click", function () { apply(b.dataset.themeChoice); }); });
+      if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", restyleCharts);
+      window.addEventListener("load", function () { apply(saved); });
+    })();
+  </script>
+</body>
+</html>
