@@ -37,9 +37,13 @@ from tradejournal.roundtrips import build_round_trips
 
 log = logging.getLogger(APP_NAME)
 
+DISCLAIMER = ("For education only, not financial advice. Trading involves risk of loss; use a paper "
+              "account first. Full text: DISCLAIMER.md")
+
 
 def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Trade journal for Interactive Brokers stock executions.")
+    parser = argparse.ArgumentParser(description="Trade journal for Interactive Brokers stock executions.",
+                                     epilog=DISCLAIMER)
     parser.add_argument("--config", default="config.toml", help="TOML config file (default: config.toml)")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)

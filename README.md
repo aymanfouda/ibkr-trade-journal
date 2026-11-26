@@ -12,7 +12,7 @@ By [Ayman Fouda](https://aymanfouda.com).
 
 > **Disclaimer.** This project is for education. It is not financial or tax advice, and its
 > figures are no substitute for your broker's official statements. Past results do not predict
-> future results. You use it at your own risk. See [Disclaimer](#disclaimer).
+> future results. You use it at your own risk. Full text: [DISCLAIMER.md](DISCLAIMER.md).
 
 ## Try it in 1 minute (no IBKR account needed)
 
@@ -150,6 +150,18 @@ tradejournal/
 - The demo report's net P&L and commissions checked against an independent cash-flow sum.
 - The report opened in a real browser in both themes, with `--since`, `--symbol` and `--offline`.
 
+## Documentation
+
+| Guide | Contents |
+|---|---|
+| [Setup](docs/setup.md) | install, demo, sync from TWS, import, reports, back-up |
+| [Configuration](docs/configuration.md) | every setting with type, default and meaning |
+| [Flex Query import](docs/flex-query.md) | creating the query in Client Portal, fields, time zone |
+| [How the numbers are computed](docs/metrics.md) | round trips, every statistic with its definition, a worked example |
+| [Database](docs/database.md) | table columns and example SQL queries |
+| [Troubleshooting](docs/troubleshooting.md) | sync, import and report messages |
+| [Disclaimer](DISCLAIMER.md) | full disclaimer |
+
 ## Related projects
 
 - [ibkr-stock-bot-template](https://github.com/aymanfouda/ibkr-stock-bot-template): a stock trading bot for IBKR
@@ -167,6 +179,8 @@ loss or damage arising from its use.
 
 Interactive Brokers, IBKR, TWS and IB Gateway are trademarks of Interactive Brokers LLC. This
 project is not affiliated with, endorsed by or sponsored by Interactive Brokers.
+
+The full disclaimer is in [DISCLAIMER.md](DISCLAIMER.md).
 
 ## License
 
